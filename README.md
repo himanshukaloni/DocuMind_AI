@@ -19,7 +19,7 @@ An AI-powered knowledge base platform built to organize, store, and retrieve inf
 ## 📂 Project Structure
 
 ```text
-AI-Knowledge-Base/
+DocuMind_AI/
 ├── frontend/
 └── backend/
 ```
