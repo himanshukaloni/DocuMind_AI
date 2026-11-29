@@ -11,20 +11,6 @@ export const authService = {
     return response.data.data;
   },
 
-  firebaseLogin: async (data) => {
-    const response = await api.post("/auth/firebase", data);
-    return response.data.data;
-  },
-
-  createFirebaseRegistration: async (data) => {
-    const response = await api.post(
-      "/auth/firebase/register",
-      data
-    );
-
-    return response.data.data;
-  },
-
   getProfile: async () => {
     const response = await api.get("/auth/profile");
     return response.data.data;
@@ -34,12 +20,4 @@ export const authService = {
     const response = await api.put("/auth/profile", data);
     return response.data.data;
   },
-  completeFirebaseVerification: async (data) => {
-  const response = await api.post(
-    "/auth/firebase/complete",
-    data
-  );
-
-  return response.data.data;
-},
 };

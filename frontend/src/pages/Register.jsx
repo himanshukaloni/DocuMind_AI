@@ -1,19 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  createUserWithEmailAndPassword,
-  sendEmailVerification,
-  signOut,
-} from "firebase/auth";
-
-import { auth } from "@/lib/firebase";
-import { authService } from "@/services/authService";
+import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
 import {
   Loader2,
   ArrowRight,
@@ -30,39 +21,25 @@ export default function Register() {
     password: "",
     confirmPassword: "",
   });
-
   const [loading, setLoading] = useState(false);
-
+  const { register } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const submit = async (e) => {
     e.preventDefault();
-
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
 
-    if (!name) {
+    if (!name || !email) {
       toast({
         variant: "destructive",
-        title: "Name required",
-        description: "Please enter your full name.",
-      });
-      return;
-    }
-
-    if (!email) {
-      toast({
-        variant: "destructive",
-        title: "Email required",
-        description: "Please enter your email address.",
+        title: "Missing details",
+        description: "Please enter your name and email address.",
       });
       return;
     }
@@ -86,98 +63,30 @@ export default function Register() {
     }
 
     setLoading(true);
-
     try {
-      /*
-       * Firebase creates the account and temporarily signs
-       * the user in.
-       */
-      const credential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        form.password
-      );
-
-      /*
-       * Get Firebase ID token while the temporary session
-       * is active.
-       */
-      const idToken = await credential.user.getIdToken(true);
-
-      /*
-       * Backend creates a short-lived verification session.
-       */
-      const data = await authService.createFirebaseRegistration({
-        idToken,
+      const result = await register({
         name,
+        email,
+        password: form.password,
       });
-
-      /*
-       * Verification email redirects back to our frontend.
-       */
-      const continueUrl = `${window.location.origin}/finish-signin?verificationToken=${encodeURIComponent(
-        data.verificationToken
-      )}`;
-
-      await sendEmailVerification(credential.user, {
-        url: continueUrl,
-        handleCodeInApp: true,
-      });
-
-      /*
-       * User must NOT remain logged in before verification.
-       */
-      await signOut(auth);
-
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-
-      localStorage.setItem("pendingVerificationEmail", email);
-      localStorage.setItem("pendingVerificationName", name);
 
       toast({
-        title: "Verification email sent",
-        description:
-          "Verification link sent to your email. Verify before logging in.",
+        title: "Account created",
+        description: result?.token
+          ? "Your account is ready. Welcome to DocuMind AI!"
+          : "Your account has been created. Please login to continue.",
       });
 
-      navigate("/login");
+      navigate(result?.token ? "/dashboard" : "/login");
     } catch (error) {
       console.error("Registration error:", error);
-
-      let message = "Unable to create your account.";
-
-      switch (error.code) {
-        case "auth/email-already-in-use":
-          message =
-            "An account with this email already exists. Please login instead.";
-          break;
-
-        case "auth/invalid-email":
-          message = "Please enter a valid email address.";
-          break;
-
-        case "auth/weak-password":
-          message = "Password must be at least 6 characters.";
-          break;
-
-        case "auth/operation-not-allowed":
-          message =
-            "Email/password authentication is not enabled in Firebase.";
-          break;
-
-        default:
-          message =
-            error.response?.data?.message ||
-            error.message ||
-            message;
-      }
-
-      try {
-        await signOut(auth);
-      } catch {
-        // Ignore Firebase cleanup errors
-      }
+      const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        (error.code === "ERR_NETWORK"
+          ? "Cannot connect to the server. Check your backend URL."
+          : error.message) ||
+        "Unable to create your account.";
 
       toast({
         variant: "destructive",
@@ -195,23 +104,17 @@ export default function Register() {
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border bg-background">
           <ShieldCheck className="h-6 w-6" />
         </div>
-
-        <h1 className="text-3xl font-bold tracking-tight">
-          Create account
-        </h1>
-
+        <h1 className="text-3xl font-bold tracking-tight">Create account</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Create your account and verify your email to continue.
+          Create your DocuMind AI account to get started.
         </p>
       </div>
 
       <form onSubmit={submit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="name">Full name</Label>
-
           <div className="relative">
             <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
             <Input
               id="name"
               name="name"
@@ -228,10 +131,8 @@ export default function Register() {
 
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
             <Input
               id="email"
               name="email"
@@ -248,10 +149,8 @@ export default function Register() {
 
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
             <Input
               id="password"
               name="password"
@@ -267,13 +166,9 @@ export default function Register() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">
-            Confirm password
-          </Label>
-
+          <Label htmlFor="confirmPassword">Confirm password</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
             <Input
               id="confirmPassword"
               name="confirmPassword"
@@ -288,11 +183,7 @@ export default function Register() {
           </div>
         </div>
 
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={loading}
-        >
+        <Button type="submit" className="w-full" disabled={loading}>
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

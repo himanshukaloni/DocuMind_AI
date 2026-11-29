@@ -4,9 +4,6 @@ const { body } = require("express-validator");
 const {
   register,
   login,
-  firebaseLogin,
-  createFirebaseRegistration,
-  completeFirebaseVerification,
   getProfile,
   updateProfile,
 } = require("../controllers/authController");
@@ -17,7 +14,7 @@ const { authLimiter } = require("../middleware/rateLimiter");
 
 const router = express.Router();
 
-// Normal register
+// REGISTER
 router.post(
   "/register",
   authLimiter,
@@ -39,7 +36,7 @@ router.post(
   register
 );
 
-// Normal login
+// LOGIN
 router.post(
   "/login",
   authLimiter,
@@ -56,57 +53,10 @@ router.post(
   login
 );
 
-// Firebase login after email verification
-router.post(
-  "/firebase",
-  authLimiter,
-  [
-    body("idToken")
-      .notEmpty()
-      .withMessage("Firebase ID token is required"),
-  ],
-  validateRequest,
-  firebaseLogin
-);
+// GET PROFILE
+router.get("/profile", protect, getProfile);
 
-// Firebase registration initialization
-router.post(
-  "/firebase/register",
-  authLimiter,
-  [
-    body("idToken")
-      .notEmpty()
-      .withMessage("Firebase ID token is required"),
-
-    body("name")
-      .trim()
-      .notEmpty()
-      .withMessage("Name is required"),
-  ],
-  validateRequest,
-  createFirebaseRegistration
-);
-
-// Firebase email verification completion
-router.post(
-  "/firebase/complete",
-  authLimiter,
-  [
-    body("verificationToken")
-      .notEmpty()
-      .withMessage("Verification token is required"),
-  ],
-  validateRequest,
-  completeFirebaseVerification
-);
-
-// Profile
-router.get(
-  "/profile",
-  protect,
-  getProfile
-);
-
+// UPDATE PROFILE
 router.put(
   "/profile",
   protect,
@@ -114,7 +64,8 @@ router.put(
     body("name")
       .optional()
       .trim()
-      .notEmpty(),
+      .notEmpty()
+      .withMessage("Name cannot be empty"),
   ],
   validateRequest,
   updateProfile

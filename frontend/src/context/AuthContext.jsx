@@ -1,7 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { signOut } from "firebase/auth";
-
-import { auth } from "@/lib/firebase";
+import { createContext, useContext, useEffect, useState } from "react";
 import { authService } from "@/services/authService";
 
 const AuthContext = createContext(null);
@@ -31,75 +28,54 @@ export function AuthProvider({ children }) {
       .getProfile()
       .then((data) => {
         const currentUser = data.user;
-
         setUser(currentUser);
-        localStorage.setItem(
-          "user",
-          JSON.stringify(currentUser)
-        );
+        localStorage.setItem("user", JSON.stringify(currentUser));
       })
       .catch(() => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         setUser(null);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   }, []);
 
-  const login = async (firebaseUser) => {
-    const idToken = await firebaseUser.getIdToken(true);
-
-    const data = await authService.firebaseLogin({
-      idToken,
-      name: firebaseUser.displayName || "",
-    });
-
+  const saveSession = (data) => {
+    if (!data?.token || !data?.user) {
+      throw new Error("The server did not return a valid login session.");
+    }
     localStorage.setItem("token", data.token);
-    localStorage.setItem(
-      "user",
-      JSON.stringify(data.user)
-    );
-
+    localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
-
     return data.user;
   };
 
-  const register = async () => {
-    throw new Error(
-      "Registration is handled through Firebase."
-    );
+  const login = async (credentials) => {
+    const data = await authService.login(credentials);
+    return saveSession(data);
   };
 
-  const logout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error(
-        "Firebase logout error:",
-        error
-      );
-    }
+  const register = async (payload) => {
+    const data = await authService.register(payload);
+    // Supports APIs that return a token after registration. If registration
+    // only creates the account, the user can proceed to the login page.
+    if (data?.token && data?.user) return saveSession(data);
+    return data;
+  };
 
+  const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    localStorage.removeItem(
-      "pendingVerificationEmail"
-    );
-    localStorage.removeItem(
-      "pendingVerificationName"
-    );
-
     setUser(null);
   };
+
+  const setSession = (data) => saveSession(data);
 
   return (
     <AuthContext.Provider
       value={{
         user,
         setUser,
+        setSession,
         isLoading,
         login,
         register,
@@ -114,12 +90,8 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-
   if (!ctx) {
-    throw new Error(
-      "useAuth must be used within an AuthProvider"
-    );
+    throw new Error("useAuth must be used within an AuthProvider");
   }
-
   return ctx;
 }

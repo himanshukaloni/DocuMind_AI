@@ -5,8 +5,6 @@ import AuthLayout from "./layouts/AuthLayout";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import FinishSignin from "./pages/FinishSignin";
-
 import Dashboard from "./pages/Dashboard";
 import Documents from "./pages/Documents";
 import Chat from "./pages/Chat";
@@ -20,7 +18,6 @@ function App() {
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/finish-signin" element={<FinishSignin />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
