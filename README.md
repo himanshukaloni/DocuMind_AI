@@ -1,4 +1,4 @@
-# AI Knowledge Base 🤖
+# DocuMind_AI 🤖
 
 An AI-powered knowledge base platform built to organize, store, and retrieve information efficiently.
 
