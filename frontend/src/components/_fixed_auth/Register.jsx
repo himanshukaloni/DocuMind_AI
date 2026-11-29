@@ -57,7 +57,7 @@ export default function Register() {
         </h1>
 
         <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-          Start building your AI-powered knowledge base and chat with your
+          Start building your AI-powered DocuMind and chat with your
           documents.
         </p>
       </div>

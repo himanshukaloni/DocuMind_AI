@@ -11,7 +11,7 @@ export default function ChatInput({ onSend, disabled }) {
     <div className="max-w-3xl mx-auto">
       <div className="glass shimmer rounded-[22px] p-2 flex items-end gap-2 shadow-xl shadow-black/5">
         <div className="h-11 w-11 shrink-0 rounded-2xl bg-secondary text-secondary-foreground flex items-center justify-center"><Sparkles className="h-4 w-4"/></div>
-        <Textarea ref={ref} value={value} onChange={resize} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder="Ask anything about your knowledge base…" className="min-h-[44px] max-h-44 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 py-3" disabled={disabled}/>
+        <Textarea ref={ref} value={value} onChange={resize} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder="Ask anything about your DocuMind …" className="min-h-[44px] max-h-44 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 py-3" disabled={disabled}/>
         <Button onClick={send} disabled={disabled||!value.trim()} className="h-11 w-11 shrink-0 rounded-2xl bg-foreground text-background hover:bg-primary hover:text-primary-foreground transition-all"><ArrowUp className="h-5 w-5"/></Button>
       </div>
       <p className="text-center text-[11px] text-muted-foreground mt-2">Enter to send · Shift + Enter for a new line · Answers stay grounded in your documents</p>

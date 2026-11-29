@@ -18,7 +18,7 @@ export default function Sidebar({ open, onClose }) {
       <div className="flex items-center justify-between px-2 py-3 mb-5">
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-10 w-10 shrink-0 rounded-xl bg-foreground text-background flex items-center justify-center"><BrainCircuit className="h-5 w-5" /></div>
-          <div className="min-w-0"><div className="font-bold text-sm truncate">AI Knowledge Base</div><div className="text-[10px] text-muted-foreground truncate">Private AI workspace</div></div>
+          <div className="min-w-0"><div className="font-bold text-sm truncate">DocuMind_AI</div><div className="text-[10px] text-muted-foreground truncate">Private AI workspace</div></div>
         </div>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={onClose}><X className="h-4 w-4" /></Button>
       </div>
@@ -33,7 +33,7 @@ export default function Sidebar({ open, onClose }) {
           <div className="absolute -right-5 -top-5 h-16 w-16 rounded-full bg-primary/20 blur-2xl" />
           <Sparkles className="h-4 w-4 text-primary mb-3" />
           <div className="text-xs font-semibold">Grounded AI</div>
-          <p className="text-[11px] text-muted-foreground mt-1 leading-4">Answers stay connected to your uploaded knowledge.</p>
+          <p className="text-[11px] text-muted-foreground mt-1 leading-4">Answers stay connected to your uploaded Document.</p>
         </div>
         <div className="text-[10px] text-muted-foreground px-1 pt-3">OpenAI · MongoDB Atlas</div>
       </div>

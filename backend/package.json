@@ -1,7 +1,7 @@
 {
   "name": "DocuMind_AI-backend",
   "version": "1.0.0",
-  "description": "Production-ready AI Knowledge Base Assistant - Backend (RAG, MongoDB Atlas Vector Search, Groq SDK, Google Gemini embeddings)",
+  "description": "Production-ready DocuMind_AI Assistant - Backend (RAG, MongoDB Atlas Vector Search, Groq SDK, Google Gemini embeddings)",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

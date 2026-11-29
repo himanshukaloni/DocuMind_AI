@@ -27,8 +27,8 @@ AI-Knowledge-Base/
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/your-username/ai-knowledge-base.git
-cd ai-knowledge-base
+git clone https://github.com/your-username/DocuMind_AI.git
+cd DocuMind_AI
 ```
 
 ### Backend

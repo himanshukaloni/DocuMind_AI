@@ -226,7 +226,7 @@ export default function Login() {
         </h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          Login to access your AI Knowledge Base.
+          Login to access your DocuMind_AI.
         </p>
       </div>
 
