@@ -18,7 +18,11 @@ export default function AuthLayout() {
         <section className="relative hidden lg:flex flex-col justify-between p-10 xl:p-14 bg-[radial-gradient(circle_at_20%_20%,hsl(var(--primary)/.2),transparent_30%),radial-gradient(circle_at_80%_80%,hsl(158_55%_55%/.16),transparent_32%)] border-r border-border/70">
           <div className="flex items-center gap-3 page-enter">
             <div className="h-11 w-11 rounded-2xl bg-foreground text-background flex items-center justify-center shadow-xl"><BrainCircuit className="h-6 w-6" /></div>
+<<<<<<< HEAD
             <div><div className="font-bold tracking-tight">DocuMind_AI</div><div className="text-xs text-muted-foreground">Private Document, smarter answers.</div></div>
+=======
+            <div><div className="font-bold tracking-tight">DocuMind_AI</div><div className="text-xs text-muted-foreground">Private knowledge, smarter answers.</div></div>
+>>>>>>> 18f27e6 (Update DocuMind AI)
           </div>
 
           <div className="max-w-2xl page-enter">
