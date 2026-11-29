@@ -5,6 +5,8 @@ import AuthLayout from "./layouts/AuthLayout";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import FinishSignin from "./pages/FinishSignin";
+
 import Dashboard from "./pages/Dashboard";
 import Documents from "./pages/Documents";
 import Chat from "./pages/Chat";
@@ -15,13 +17,12 @@ import NotFound from "./pages/NotFound";
 function App() {
   return (
     <Routes>
-      {/* Public auth routes */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/finish-signin" element={<FinishSignin />} />
       </Route>
 
-      {/* Protected app routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -33,7 +34,6 @@ function App() {
         </Route>
       </Route>
 
-      {/* Admin-only route */}
       <Route element={<ProtectedRoute adminOnly />}>
         <Route element={<DashboardLayout />}>
           <Route path="/admin" element={<AdminPanel />} />

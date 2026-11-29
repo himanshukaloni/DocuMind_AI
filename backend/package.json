@@ -1,5 +1,5 @@
 {
-  "name": "ai-knowledge-base-backend",
+  "name": "DocuMind_AI-backend",
   "version": "1.0.0",
   "description": "Production-ready AI Knowledge Base Assistant - Backend (RAG, MongoDB Atlas Vector Search, Groq SDK, Google Gemini embeddings)",
   "main": "server.js",
@@ -18,6 +18,7 @@
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.4.0",
     "express-validator": "^7.2.0",
+    "firebase-admin": "^14.5.0",
     "groq-sdk": "^0.7.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",

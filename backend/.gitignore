@@ -3,3 +3,4 @@ node_modules/
 uploads/*
 !uploads/.gitkeep
 *.log
+firebase-service-account.json

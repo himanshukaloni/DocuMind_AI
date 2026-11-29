@@ -1,22 +1,315 @@
 import { useState } from "react";
-import { Link,useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  signOut,
+} from "firebase/auth";
+
+import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, ArrowRight, Mail, Lock, ShieldCheck } from "lucide-react";
-export default function Login(){
- const [form,setForm]=useState({email:"",password:""}); const [loading,setLoading]=useState(false); const {login}=useAuth(); const {toast}=useToast(); const navigate=useNavigate();
- const submit=async e=>{e.preventDefault();setLoading(true);try{await login(form);navigate("/dashboard")}catch(error){toast({variant:"destructive",title:"Login failed",description:error.response?.data?.message||"Invalid credentials"})}finally{setLoading(false)}};
- return <div className="space-y-7">
-   <div><h2 className="text-3xl sm:text-4xl font-black tracking-[-.04em]">Welcome back<span className="text-primary">.</span></h2><p className="text-sm text-muted-foreground mt-2">Sign in and continue working with your private knowledge.</p></div>
-   <form onSubmit={submit} className="space-y-5">
-    <div className="space-y-2"><Label htmlFor="email">Email address</Label><div className="relative"><Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/><Input id="email" type="email" placeholder="you@example.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="h-12 rounded-xl pl-10 bg-card/70" required/></div></div>
-    <div className="space-y-2"><div className="flex justify-between"><Label htmlFor="password">Password</Label><span className="text-xs text-muted-foreground">Secure sign-in</span></div><div className="relative"><Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/><Input id="password" type="password" placeholder="Enter your password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} className="h-12 rounded-xl pl-10 bg-card/70" required/></div></div>
-    <Button type="submit" disabled={loading} className="w-full h-12 rounded-xl bg-foreground text-background hover:bg-primary hover:text-primary-foreground font-bold transition-all">{loading?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<ArrowRight className="mr-2 h-4 w-4"/>}{loading?"Signing in…":"Sign in"}</Button>
-   </form>
-   <div className="rounded-2xl border bg-card/60 p-4 flex gap-3"><div className="h-9 w-9 rounded-xl bg-secondary flex items-center justify-center shrink-0"><ShieldCheck className="h-4 w-4 text-secondary-foreground"/></div><div><div className="text-xs font-bold">Private by design</div><p className="text-[11px] text-muted-foreground mt-1">Your documents and conversations are protected by your authenticated workspace.</p></div></div>
-   <p className="text-center text-sm text-muted-foreground">Don't have an account? <Link to="/register" className="font-bold text-primary hover:underline">Create one</Link></p>
- </div>;
+
+import {
+  Loader2,
+  ArrowRight,
+  Mail,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
+
+export default function Login() {
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  const { login } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+
+    const email = form.email.trim().toLowerCase();
+
+    if (!email || !form.password) {
+      toast({
+        variant: "destructive",
+        title: "Missing details",
+        description: "Enter your email and password.",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const credential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        form.password
+      );
+
+      const firebaseUser = credential.user;
+
+      if (!firebaseUser.emailVerified) {
+        await signOut(auth);
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        toast({
+          variant: "destructive",
+          title: "Email not verified",
+          description:
+            "Please verify your email first. You can resend the verification email below.",
+        });
+
+        return;
+      }
+
+      await login(firebaseUser);
+
+      localStorage.removeItem("pendingVerificationEmail");
+      localStorage.removeItem("pendingVerificationName");
+
+      toast({
+        title: "Login successful",
+        description: "Welcome back!",
+      });
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Login error:", error);
+
+      let message = "Invalid email or password.";
+
+      switch (error.code) {
+        case "auth/invalid-credential":
+          message = "Invalid email or password.";
+          break;
+
+        case "auth/user-not-found":
+          message = "No account exists with this email.";
+          break;
+
+        case "auth/wrong-password":
+          message = "Incorrect password.";
+          break;
+
+        case "auth/invalid-email":
+          message = "Please enter a valid email address.";
+          break;
+
+        case "auth/too-many-requests":
+          message =
+            "Too many login attempts. Please try again later.";
+          break;
+
+        case "auth/user-disabled":
+          message = "This account has been disabled.";
+          break;
+
+        default:
+          message =
+            error.response?.data?.message ||
+            error.message ||
+            message;
+      }
+
+      toast({
+        variant: "destructive",
+        title: "Login failed",
+        description: message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendVerification = async () => {
+    const email = form.email.trim().toLowerCase();
+
+    if (!email || !form.password) {
+      toast({
+        variant: "destructive",
+        title: "Enter your credentials",
+        description:
+          "Enter your email and password first.",
+      });
+
+      return;
+    }
+
+    setResending(true);
+
+    try {
+      const credential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        form.password
+      );
+
+      const firebaseUser = credential.user;
+
+      if (firebaseUser.emailVerified) {
+        await signOut(auth);
+
+        toast({
+          title: "Email already verified",
+          description: "You can login normally now.",
+        });
+
+        return;
+      }
+
+      await sendEmailVerification(firebaseUser);
+
+      await signOut(auth);
+
+      toast({
+        title: "Verification email sent",
+        description:
+          "Check your inbox and click the verification link.",
+      });
+    } catch (error) {
+      console.error("Resend verification error:", error);
+
+      let message = "Unable to resend verification email.";
+
+      if (
+        error.code === "auth/invalid-credential" ||
+        error.code === "auth/wrong-password"
+      ) {
+        message = "Invalid email or password.";
+      } else if (error.code === "auth/too-many-requests") {
+        message =
+          "Too many attempts. Please try again later.";
+      } else if (error.code === "auth/user-not-found") {
+        message = "No account exists with this email.";
+      }
+
+      toast({
+        variant: "destructive",
+        title: "Could not resend email",
+        description: message,
+      });
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-7">
+      <div>
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border bg-background">
+          <ShieldCheck className="h-6 w-6" />
+        </div>
+
+        <h1 className="text-3xl font-bold tracking-tight">
+          Welcome back
+        </h1>
+
+        <p className="mt-2 text-sm text-muted-foreground">
+          Login to access your AI Knowledge Base.
+        </p>
+      </div>
+
+      <form onSubmit={submit} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={handleChange}
+              className="pl-10"
+              autoComplete="email"
+              disabled={loading || resending}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              value={form.password}
+              onChange={handleChange}
+              className="pl-10"
+              autoComplete="current-password"
+              disabled={loading || resending}
+            />
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={loading || resending}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Logging in...
+            </>
+          ) : (
+            <>
+              Login
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </form>
+
+      <button
+        type="button"
+        onClick={resendVerification}
+        disabled={loading || resending}
+        className="w-full text-center text-sm font-medium underline underline-offset-4 hover:opacity-70 disabled:opacity-50"
+      >
+        {resending
+          ? "Sending verification email..."
+          : "Resend verification email"}
+      </button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Don't have an account?{" "}
+        <Link
+          to="/register"
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Create account
+        </Link>
+      </p>
+    </div>
+  );
 }
